@@ -294,8 +294,10 @@ class Pool {
   measure() {
     const r = this.stage.getBoundingClientRect(); if (!r.width) return;
     // 泡泡池延伸到浮動導覽列後方，但泡泡的活動範圍停在導覽列上緣
-    const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 92;
-    this.W = r.width; this.H = Math.max(160, r.height - nav); this.rescale(); this.start();
+    // 依選單實際位置計算（--nav-h 含 env() 算式，無法直接讀成數字）；中央＋約凸出 16px
+    const bar = $('#navbar .dock-bar').getBoundingClientRect();
+    const navTop = bar.height ? bar.top - 16 : r.bottom - 92;
+    this.W = r.width; this.H = Math.max(160, Math.min(r.height, navTop - r.top)); this.rescale(); this.start();
   }
   sync(subs) {
     const ids = new Set(subs.map(s => s.id));
