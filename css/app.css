@@ -9,7 +9,9 @@
   --shadow: 0 1px 3px rgba(0,0,0,.12), 0 4px 12px rgba(0,0,0,.08);
   --ease: cubic-bezier(.2,0,0,1);
   --ease-emph: cubic-bezier(.05,.7,.1,1);
-  --nav-h: 92px; /* 浮動導覽列佔用的底部空間 */
+  /* 底部選單離螢幕底的距離：iPhone 會沉進 Home 指示條上方的安全區域（參考 Threads），不再整條墊高 */
+  --dock-b: max(10px, calc(env(safe-area-inset-bottom) - 10px));
+  --nav-h: calc(var(--dock-b) + 80px); /* 選單（64px）＋中央＋凸出的高度，內容與泡泡停在這之上 */
   color-scheme: light;
 }
 :root[data-theme="dark"] { color-scheme: dark; --error: #ffb4ab; --error-container: #93000a; --shadow: 0 2px 10px rgba(0,0,0,.5); }
@@ -31,7 +33,7 @@ input, select, textarea { font: inherit; color: inherit; }
 
 #app { position: fixed; inset: 0; display: flex; flex-direction: column; max-width: 600px; margin: 0 auto; }
 #views { flex: 1; position: relative; overflow: hidden; }
-.view { position: absolute; inset: 0; overflow-y: auto; padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom)); animation: viewIn .35s var(--ease-emph); }
+.view { position: absolute; inset: 0; overflow-y: auto; padding-bottom: calc(var(--nav-h) + 24px); animation: viewIn .35s var(--ease-emph); }
 #view-pool { overflow: hidden; display: flex; flex-direction: column; padding-bottom: 0; }
 @keyframes viewIn { from { opacity: 0; transform: translateY(12px); } }
 
@@ -285,7 +287,7 @@ input, select, textarea { font: inherit; color: inherit; }
 
 /* ===== Snackbar ===== */
 .snackbar {
-  position: fixed; left: 16px; right: 16px; bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom)); max-width: 568px; margin: 0 auto;
+  position: fixed; left: 16px; right: 16px; bottom: calc(var(--nav-h) + 8px); max-width: 568px; margin: 0 auto;
   background: var(--on-surface); color: var(--surface); border-radius: 8px; min-height: 48px; padding: 6px 8px 6px 16px;
   display: flex; align-items: center; gap: 8px; font-size: 14px; z-index: 40; box-shadow: var(--shadow);
   transform: translateY(20px); opacity: 0; pointer-events: none; transition: .3s var(--ease-emph);
@@ -402,10 +404,9 @@ input, select, textarea { font: inherit; color: inherit; }
 
 /* ===== 浮動膠囊導覽列（泡泡・扣款・＋・洞察・設定） ===== */
 .ico svg .ln { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke-width .2s; }
-.dock { position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 15; pointer-events: none; }
+.dock { position: fixed; left: 12px; right: 12px; bottom: var(--dock-b); z-index: 15; pointer-events: none; }
 /* App：WebView 已停在系統手勢列上緣，選單直接貼齊，不再多留空隙（同 NVR App 的位置） */
-.native { --nav-h: 80px; }
-.native .dock { bottom: 4px; }
+.native { --dock-b: 4px; }
 .dock-bar {
   position: relative; max-width: 440px; height: 64px; margin: 0 auto; padding: 0 8px; pointer-events: auto;
   display: flex; align-items: center; justify-content: space-around;
